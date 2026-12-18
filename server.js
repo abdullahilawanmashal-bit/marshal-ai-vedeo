@@ -4,6 +4,8 @@ const cors = require("cors");
 
 const app = express();
 app.use(cors());
+app.use(cors());
+app.use(express.json({ limit: "15mb" }));
 app.use(express.static(__dirname));
 
 const API = "https://apihub.agnes-ai.com";
