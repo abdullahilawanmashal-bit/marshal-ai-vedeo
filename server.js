@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 
 const app = express();
-app.use(cors());
+
 app.use(cors());
 app.use(express.json({ limit: "15mb" }));
 app.use(express.static(__dirname));
@@ -12,33 +12,41 @@ const API = "https://apihub.agnes-ai.com";
 const MODEL = "agnes-video-2.5-flash";
 
 app.get("/", (req, res) => {
-  res.send("MARSHAL AI VIDEO API is running");
+  res.sendFile(__dirname + "/index.html");
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "online" });
 });
 
 app.post("/api/video", async (req, res) => {
   try {
-    const { prompt, seconds, aspect_ratio } = req.body;
+    const { prompt, seconds, aspect_ratio } = req.body || {};
 
     if (!process.env.AGNES_API_KEY) {
-      return res.status(500).json({ error: "API key is missing" });
+      return res.status(500).json({
+        error: "API key is missing"
+      });
     }
 
     if (!prompt || !String(prompt).trim()) {
-      return res.status(400).json({ error: "Enter a video prompt" });
+      return res.status(400).json({
+        error: "Please enter a video prompt"
+      });
     }
 
     const duration = Number(seconds || 5);
 
     if (duration < 4 || duration > 12) {
       return res.status(400).json({
-        error: "Video duration must be 4 to 12 seconds"
+        error: "Duration must be between 4 and 12 seconds"
       });
     }
 
     const response = await fetch(`${API}/v1/videos`, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${process.env.AGNES_API_KEY}`,
+        Authorization: `Bearer ${process.env.AGNES_API_KEY}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -52,45 +60,37 @@ app.post("/api/video", async (req, res) => {
       })
     });
 
-    const data = await response.json();
+    const raw = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = { error: raw };
+    }
 
     if (!response.ok) {
-      return res.status(response.status).json(data);
+      console.error("AGNES ERROR:", response.status, data);
+
+      return res.status(response.status).json({
+        error: "Agnes API failed",
+        details: data
+      });
     }
 
-    res.json({ ...data, model: MODEL });
+    return res.json(data);
+
   } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+    console.error("SERVER ERROR:", error);
 
-app.get("/api/video/status", async (req, res) => {
-  try {
-    const { video_id } = req.query;
-
-    if (!video_id) {
-      return res.status(400).json({ error: "video_id is required" });
-    }
-
-    const url = new URL(`${API}/agnesapi`);
-    url.searchParams.set("video_id", video_id);
-    url.searchParams.set("model_name", MODEL);
-
-    const response = await fetch(url, {
-      headers: {
-        "Authorization": `Bearer ${process.env.AGNES_API_KEY}`
-      }
+    return res.status(500).json({
+      error: error.message
     });
-
-    const data = await response.json();
-    res.status(response.status).json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
   }
 });
 
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
   console.log(`MARSHAL AI VIDEO running on ${PORT}`);
 });
-  
