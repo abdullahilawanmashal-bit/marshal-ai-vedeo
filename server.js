@@ -71,7 +71,6 @@ app.post("/api/video", async (req, res) => {
 
     if (!response.ok) {
       console.error("AGNES ERROR:", response.status, data);
-
       return res.status(response.status).json({
         error: "Agnes API failed",
         details: data
@@ -82,7 +81,6 @@ app.post("/api/video", async (req, res) => {
 
   } catch (error) {
     console.error("SERVER ERROR:", error);
-
     return res.status(500).json({
       error: error.message
     });
