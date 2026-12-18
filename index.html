@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="MARSHAL AI VIDEO - Your Creative Studio">
+<title>MARSHAL AI VIDEO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">MARSHAL <span>AI VIDEO</span></div>
+  <button id="installBtn" class="install">INSTALL APP</button>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="gold">YOUR CREATIVE STUDIO</p>
+    <h1>Turn Ideas Into <span>Videos.</span></h1>
+    <p>Create cinematic videos and bring photos to life.</p>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-page="textPage">Text to Video</button>
+    <button class="tab" data-page="photoPage">Talking Photo</button>
+    <button class="tab" data-page="galleryPage">My Creations</button>
+  </nav>
+
+  <!-- TEXT TO VIDEO -->
+  <section id="textPage" class="page">
+    <div class="panel">
+      <h2>Create a Video</h2>
+
+      <label>Describe your video</label>
+      <textarea id="videoPrompt"
+        placeholder="Describe the video you imagine..."></textarea>
+
+      <label>Video duration (seconds)</label>
+      <input type="number" id="videoDuration"
+        min="1" max="3600" value="30"
+        placeholder="Enter duration">
+
+      <label>Video format</label>
+      <select id="videoFormat">
+        <option value="9:16">Vertical 9:16</option>
+        <option value="16:9">Landscape 16:9</option>
+        <option value="1:1">Square 1:1</option>
+      </select>
+
+      <button class="primary" id="textCreate">CREATE VIDEO</button>
+      <p id="textStatus" class="status">Ready when you are.</p>
+    </div>
+  </section>
+
+  <!-- TALKING PHOTO -->
+  <section id="photoPage" class="page hidden">
+    <div class="panel">
+      <h2>Talking Photo</h2>
+      <p class="muted">Choose a photo from your phone.</p>
+
+      <label class="upload">
+        <input type="file" id="photoInput" accept="image/*">
+        <span>＋ Upload Photo</span>
+      </label>
+
+      <div id="photoPreview" class="photoPreview">
+        <p>Your photo preview will appear here.</p>
+      </div>
+
+      <label>What should the person say?</label>
+      <textarea id="speechText"
+        placeholder="Write the words you want spoken..."></textarea>
+
+      <label>Language</label>
+      <select id="speechLanguage">
+        <option value="ha">Hausa</option>
+        <option value="en">English</option>
+      </select>
+
+      <label>Video duration (seconds)</label>
+      <input type="number" id="photoDuration"
+        min="1" max="3600" value="30"
+        placeholder="Enter duration">
+
+      <button class="primary" id="photoCreate">ANIMATE PHOTO</button>
+      <p id="photoStatus" class="status">Choose a photo to begin.</p>
+    </div>
+  </section>
+
+  <!-- MY CREATIONS -->
+  <section id="galleryPage" class="page hidden">
+    <div class="panel">
+      <h2>My Creations</h2>
+      <p class="muted">Your saved projects.</p>
+      <div id="gallery" class="gallery">
+        <p>No creations yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO PREVIEW -->
+  <section class="previewSection">
+    <h2>Video Preview</h2>
+    <video id="videoPlayer" controls playsinline></video>
+    <p id="previewMessage" class="muted">
+      Your generated video will appear here.
+    </p>
+  </section>
+</main>
+
+<footer>MARSHAL AI VIDEO © 2026</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
