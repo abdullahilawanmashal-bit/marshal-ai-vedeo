@@ -71,8 +71,18 @@ app.post("/api/video", async (req, res) => {
 
     if (!response.ok) {
       console.error("AGNES ERROR:", response.status, data);
+
+      if (
+        response.status === 503 &&
+        data.code === "video_queue_full"
+      ) {
+        return res.status(503).json({
+          error: "Agnes AI is busy right now. Please wait 5–10 minutes, then try once."
+        });
+      }
+
       return res.status(response.status).json({
-        error: "Agnes API failed",
+        error: data.message || "Agnes API failed",
         details: data
       });
     }
@@ -81,8 +91,9 @@ app.post("/api/video", async (req, res) => {
 
   } catch (error) {
     console.error("SERVER ERROR:", error);
+
     return res.status(500).json({
-      error: error.message
+      error: error.message || "Server error"
     });
   }
 });
